@@ -58,17 +58,25 @@ $consultation = $vatService->getConsultationNumber('553557881', '948561936944');
 print_r($consultation);
 ```
 
+### VAT Number Format
+
+Both methods require each VAT number to contain exactly **9 or 12 ASCII digits**, as required by the [HMRC API](https://developer.service.hmrc.gov.uk/api-documentation/docs/api/download/vat-registered-companies-api/2.0/application.yaml). Pass numbers as strings to preserve leading zeros, without country prefixes or spaces.
+
+Invalid input returns `['error' => 'VAT number must contain exactly 9 or 12 digits.']` without sending a lookup request, preserving the existing error-array response format. This applies to both the business and customer VAT numbers when requesting a consultation number. Validated VAT numbers are URL-encoded individually before being added to the request path.
+
 ## Live and Sandbox Mode
 
 Set `HMRC_USE_SANDBOX=true` in the `.env` file to enable **sandbox mode**. If set to `false`, the package will use **live mode** automatically.
 
 ## Testing
 
-To run tests, use PHPUnit:
+After installing development dependencies with `composer install`, run PHPUnit:
 
 ```sh
-vendor/bin/phpunit
+vendor/bin/phpunit --bootstrap vendor/autoload.php tests
 ```
+
+The tests use mocked HTTP responses and do not require Laravel configuration or HMRC credentials.
 
 ## License
 This package is open-source and available for everyone to use under the **MIT License**.

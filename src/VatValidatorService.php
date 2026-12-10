@@ -68,14 +68,36 @@ class VatValidatorService
 
     public function verifyVatNumber(string $vatNumber): array
     {
+        try {
+            $vatNumber = $this->encodeVatNumber($vatNumber);
+        } catch (\InvalidArgumentException $e) {
+            return ['error' => $e->getMessage()];
+        }
+
         $endpoint = "/organisations/vat/check-vat-number/lookup/{$vatNumber}";
         return $this->sendRequest($endpoint);
     }
 
     public function getConsultationNumber(string $businessVatNumber, string $customerVatNumber): array
     {
+        try {
+            $businessVatNumber = $this->encodeVatNumber($businessVatNumber);
+            $customerVatNumber = $this->encodeVatNumber($customerVatNumber);
+        } catch (\InvalidArgumentException $e) {
+            return ['error' => $e->getMessage()];
+        }
+
         $endpoint = "/organisations/vat/check-vat-number/lookup/{$customerVatNumber}/{$businessVatNumber}";
         return $this->sendRequest($endpoint);
+    }
+
+    private function encodeVatNumber(string $vatNumber): string
+    {
+        if (preg_match('/\A[0-9]{9}(?:[0-9]{3})?\z/', $vatNumber) !== 1) {
+            throw new \InvalidArgumentException('VAT number must contain exactly 9 or 12 digits.');
+        }
+
+        return rawurlencode($vatNumber);
     }
 
     protected function sendRequest(string $endpoint): array
